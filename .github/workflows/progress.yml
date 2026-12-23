@@ -1,0 +1,30 @@
+name: Achievement progress
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 6 * * 1" # weekly, Monday 06:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  progress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run achievement progress tracker
+        # GITHUB_TOKEN is provided automatically by the runner; the script
+        # falls back to viewer.login when no username argument is given.
+        run: python3 check_progress.py | tee progress.txt
+      - name: Upload progress report
+        uses: actions/upload-artifact@v4
+        with:
+          name: achievement-progress
+          path: progress.txt
